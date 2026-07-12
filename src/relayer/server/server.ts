@@ -306,7 +306,7 @@ export class RelayerHttpServer {
 
         signatures.push(
           await signAndSend(requestCtx, ixs, {
-            confirmationCommitment: index === 0 ? "processed" : "confirmed",
+            confirmationCommitment: "confirmed",
           }),
         );
       }

@@ -1,6 +1,6 @@
 {
   "name": "@voidifydao/sdk",
-  "version": "3.0.1",
+  "version": "3.1.1",
   "description": "Voidify client SDK and CLI for interacting with the Anchor voidify program suite (browser + Node).",
   "type": "module",
   "main": "dist/index.js",

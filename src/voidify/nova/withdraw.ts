@@ -233,7 +233,7 @@ export async function directWithdraw(
     groups[0] = [groups[0][0], ...closeIxs, ...groups[0].slice(1)];
   }
   const signatures = await signAllAndSendSequentially(ctx, groups, [
-    { confirmationCommitment: "processed" },
+    { confirmationCommitment: "confirmed" },
     { confirmationCommitment: "confirmed" },
   ]);
   return signatures.at(-1) ?? "";
