@@ -496,6 +496,7 @@ function withdrawalRecordFromEvent(event: ChainEventRecord): WithdrawalRecord {
     signature: event.signature,
     slot: event.slot,
     blockTime: event.blockTime,
+    createdAt: event.createdAt,
   };
 }
 

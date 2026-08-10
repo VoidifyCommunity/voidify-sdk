@@ -80,6 +80,7 @@ export interface WithdrawalRecord {
   signature: string;
   slot: number | null;
   blockTime: number | null;
+  createdAt?: number;
 }
 
 export type NovaWithdrawalRecord = WithdrawalRecord;

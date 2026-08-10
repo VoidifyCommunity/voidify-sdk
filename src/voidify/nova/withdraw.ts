@@ -26,7 +26,6 @@ import { findNovaLatestNoteInRecords } from "./latest-note.js";
 import { expectedRelayerFee } from "../relayer/network-fee.js";
 import { selectRelayer } from "../relayer/select.js";
 import {
-  ensureNovaRecipientTokenAccount,
   fetchNovaDirectWithdrawBps,
   fetchNovaTreasuryBps,
 } from "./internal/accounts.js";
@@ -255,10 +254,8 @@ export async function prepareNovaWithdraw(
     throw new Error("Nova withdraw amount must be greater than zero.");
   }
   const recipientOwner = recipient ? new PublicKey(recipient) : ctx.publicKey;
-  const mint = new PublicKey(tokenConfig.mintAddress);
   const recipientPubkey = recipientOwner;
   const recipientAddress = recipientPubkey.toBase58();
-  await ensureNovaRecipientTokenAccount(ctx, mint, recipientOwner);
 
   const client = new SubstreamCliClient(ctx);
   await client.init();

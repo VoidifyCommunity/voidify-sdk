@@ -1,3 +1,5 @@
+import type { RelayerErrorCode } from "./errors.js";
+
 export interface WithdrawRequestBody {
   proof: number[];
   root: number[];
@@ -13,6 +15,7 @@ export interface WithdrawResponse {
   success: boolean;
   signature?: string;
   signatures?: string[];
+  code?: RelayerErrorCode;
   error?: string;
 }
 

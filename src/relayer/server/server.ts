@@ -22,6 +22,12 @@ import type {
   WithdrawRequestBody,
   WithdrawResponse,
 } from "@/relayer/types.js";
+import {
+  isRelayerInsufficientSolError,
+  RELAYER_INSUFFICIENT_SOL_ERROR_CODE,
+  RELAYER_INSUFFICIENT_SOL_ERROR_MESSAGE,
+  relayerErrorDetails,
+} from "@/relayer/errors.js";
 import { relayerLogger as logger } from "@/utils/logger.js";
 import { createExpressApp, installExpressFallbacks } from "@/server/express.js";
 import { CLIENT_VERSION } from "@/version.js";
@@ -216,12 +222,7 @@ export class RelayerHttpServer {
         signature,
       } as WithdrawResponse);
     } catch (error: unknown) {
-      const error_msg = error instanceof Error ? error.message : String(error);
-      logger.error({ error_msg }, "Failed to withdraw");
-      res.status(500).json({
-        success: false,
-        error: error_msg,
-      } as WithdrawResponse);
+      this.sendWithdrawError(res, error, "Failed to withdraw");
     }
   }
 
@@ -319,13 +320,32 @@ export class RelayerHttpServer {
         signatures,
       } as WithdrawResponse);
     } catch (error: unknown) {
-      const error_msg = error instanceof Error ? error.message : String(error);
-      logger.error({ error_msg }, "Failed to nova withdraw");
-      res.status(500).json({
-        success: false,
-        error: error_msg,
-      } as WithdrawResponse);
+      this.sendWithdrawError(res, error, "Failed to nova withdraw");
     }
+  }
+
+  private sendWithdrawError(
+    res: Response,
+    error: unknown,
+    logMessage: string,
+  ): void {
+    const error_msg = error instanceof Error ? error.message : String(error);
+    const error_details = relayerErrorDetails(error);
+    logger.error({ err: error, error_msg, error_details }, logMessage);
+
+    if (isRelayerInsufficientSolError(error)) {
+      res.status(503).json({
+        success: false,
+        code: RELAYER_INSUFFICIENT_SOL_ERROR_CODE,
+        error: RELAYER_INSUFFICIENT_SOL_ERROR_MESSAGE,
+      } as WithdrawResponse);
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      error: error_msg,
+    } as WithdrawResponse);
   }
 
   private validateWithdrawRequest(body: WithdrawRequestBody): string | null {
